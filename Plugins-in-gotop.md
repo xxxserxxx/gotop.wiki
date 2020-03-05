@@ -6,11 +6,43 @@ So why did I choose them?
 
 As support for edge cases<sup>1</sup> grows, I face the problem of how to add these features for some without bloating the program for everybody.  There are five options that I can see:
 
-1. Force everybody to compile gotop themselves, and put feature flags in the form of build flags.  If you want a feature, you enable it at build time.  There are three downsides to this: the main one is that everybody has to compile gotop themselves, and the second is that all dependencies will be pulled even for those who don't need it.  The third is that it doesn't work for distribution package maintainers. find this approach odious.
-2. A quite nice variation is an approach taken by [Caddy](https://caddyserver.com); provide a build server and web interface, and allow users to select which features they want to enable.  Then, dynamically compile the executable while they wait.  This is great, but also limits what package managers have to work with; they're left with the decision to include the kitchen sink, or provide a binary that's crippled for some subset of people.  While nice, I'm not in a position to support or pay for a custom build server for the project.
-3. Bundle everything.  This means that, as gotop grows and features are added, everybody gets them whether or not they use, or even *can* use, the feature.  Examples are: non-standard hardware, such as GPUs -- lots of people have Nvidia cards, but not everyone does; gotop over TCP -- most people won't have a use for monitoring remotely running VMs, or will have other, better ways of doing it; email reader -- as [Zawinski's Law tells us](http://www.catb.org/jargon/html/Z/Zawinskis-Law.html), gotop will someday be able to read email.  Ok, so I don't have a *lot* of plans for wild feature expansion at the moment, but I have two, which is enough to draw a rudimentary trend line.  I want to solve this problem up front.
-4. Use Hashicorp's plugin library.  An alternative plugin library that has none of Go Plugin's weaknesses.  I like it, but I think it's not right for gotop.  For one thing, it's a bit kichen-sinky already.  It's a fairly big library, weighing in at 500K (roughly), 2,374 lines of code.  That's 14% larger than gotop is right now; pulling it in would double the size of gotop.  It has a lot of features that are great in a company, but are not strictly needed for something like gotop.  But, mainly it's the size thing.
-5. Use Go plugins.
+## Every person for themselves
+
+We can choose to **not** provide binaries, and force everybody to compile gotop themselves.  This would allow us to put feature flags, in the form of build flags, on all optional features.  If you want a feature, you enable it at build time.  This is a tried and true approach used by generations of `./configure && make` projects.
+
+There are three downsides to this: 
+
+1. The main one is that everybody has to compile gotop themselves.
+2. All dependency sources will still be pulled, even if it's not compiled into the binary.
+3. It doesn't work for distribution package maintainers.
+
+I find this approach odious.
+
+## Choose Your Adventure
+
+A quite nice variation is an approach taken by [Caddy](https://caddyserver.com): provide a build server and a web interface that allows users to select which features they want to enable.  Then, dynamically compile a custom executable while they wait.  This is a fantastic, clever solution with one downside: it present distribution maintainers the same conundrum as the first approach: they're left with the decision to either include the kitchen sink, or provide a binary that's crippled for some subset of people.  
+
+While nice, I'm not in a position to support or pay for a custom build server for the project.
+
+## Bundle everything
+
+This would mean that as gotop grows and features are added, everybody gets them whether or not they use it -- and even when they **can't** use it.  It's guaranteed bloat and effectively dead code for a substantial percentage of users.  Examples are: 
+
+* Support for non-ubiquitous hardware, such as GPUs. Many people have Nvidia cards, but probably just as many or more do not.
+* gotop over TCP. Most people won't have a use for monitoring remotely running VMs, or they will have other, better ways of doing it
+* Integrated email reader. as [Zawinski's Law tells us](http://www.catb.org/jargon/html/Z/Zawinskis-Law.html), gotop will someday be able to read email.  
+
+Ok, so that last one is fluff; I don't have a *lot* of plans for wild feature expansion at the moment, but I have two, which is enough to draw a rudimentary trend line. While I don't know what it is yet, I'm certain there will be at least three. I want to solve this problem up front.
+
+## More dependencies
+
+We could use Hashicorp's plugin library, an alternative plugin library that has none of Go Plugin's weaknesses.
+
+I like `go-plugin` -- I really like most of Hashicorp's stuff -- but I think it's not right for gotop.  For one thing, it's a bit kichen-sinky already.  It's a fairly big library, weighing in at 2,374 lines of code.  That's 14% larger than gotop is right now (2,064 LLOC). Pulling in `go-plugin` would double the size of gotop.  It also has a lot of features that are great in a company, but are not strictly needed for something like gotop.  
+
+Mainly, the size thing steers me away from this.
+
+## Use Go plugins.
 
 So, I'm using Go plugins, with the fervent hope that the Go team's traditional rapid progress in improving core libraries will soon be applied to `plugins/` and most of the negatives will fall away.
 
