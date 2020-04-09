@@ -1,5 +1,21 @@
 # Why Did I Choose to Use Go Plugins?
 
+## Update 2020-04-09:
+
+For context, please see [issue 78](https://github.com/xxxserxxx/gotop/issues/78).
+
+I was hoping for some comment from the Go team to https://github.com/golang/go/issues/31354, but there's been no communication on the ticket.  Some people are discussing it, but they're only users; any conversations the Go team is having on this is behind closed doors,or in another forum.  
+
+Since there's no indication about which way this will go -- or even whether it's considered a priority, or something we'll limp along with for another couple of years -- I've decided to change my short-term tactic on extensions in gotop.
+
+I'm a fan of [Caddy](https://caddyserver.com), and they have the same issue: how to let users enable extensions without bloating the executable. I discuss this more below, but what they've done recently with the major version change is publish a build tool. While this forces everyone who wants plugins to compile their own -- which I really hate -- it does provide a solution, and I don't see an alternative until the weaknesses in Go's plugin implementation are addressed.
+
+So: I'll be changing the gotop extensions API and documenting how to compile extensions in, with the ultimate objective of writing a build tool to make finding and compiling a custom gotop executable easier. If and when the Go plugins system becomes usable, I plan to switch back to that.
+
+In the meantime, read on for an overview of the problem and my rationale for wanting to use plugins.
+
+## Old explanation
+
 gotop uses Go's [plugin library](https://golang.org/pkg/plugin/) for a subset of features.  Go's plugin support is in its infancy, and currently has a number of drawbacks.  It is extremely brittle and sensitive to version differences, which results in libraries that are tightly coupled to a specific build of the executable.  It can be challenging to reliably build plugins that don't fail because of version differences.  It's so problematic that [alternative solutions thrive](https://github.com/hashicorp/go-plugin) despite there being a canonical, built-in support for plugins.  Articles are easily found that detail real-world negative experiences with Go plugins.
 
 So why did I choose them?
