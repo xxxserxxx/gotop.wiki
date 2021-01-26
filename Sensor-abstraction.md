@@ -44,3 +44,5 @@ Most of this would be pre-defined, but it'd make adding new devices and widgets 
 3. Add a sample layout using the widget
 
 It'd require abstracting out the widget types.  Also, some of those break down; `procs` can't be abstracted without getting into crazy land.  I'd also be concerned about the performance to adding too much abstraction.  Still, it might be worth investigating.
+
+Some conversation on this topic was held in [issue #79](https://github.com/xxxserxxx/gotop/issues/79).
